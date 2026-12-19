@@ -1,0 +1,10 @@
+# Build outputs (see AGENTS.md)
+out/
+build/
+vendor/
+*.rpm
+*.src.rpm
+
+# Local tooling
+.cargo/
+.vscode/*.local.json

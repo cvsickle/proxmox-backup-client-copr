@@ -1,0 +1,26 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "rpmlint spec",
+      "type": "shell",
+      "command": "rpmlint proxmox-backup-client.spec"
+    },
+    {
+      "label": "build SRPM",
+      "type": "shell",
+      "command": "make -f .copr/Makefile srpm"
+    },
+    {
+      "label": "regenerate Cargo.lock",
+      "type": "shell",
+      "command": "make -f .copr/Makefile lockfile"
+    },
+    {
+      "label": "mock build (x86_64)",
+      "type": "shell",
+      "command": "mock -r fedora-$(rpm -E %fedora)-x86_64 --rebuild out/*.src.rpm",
+      "dependsOn": "build SRPM"
+    }
+  ]
+}

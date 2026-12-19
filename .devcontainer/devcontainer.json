@@ -1,0 +1,38 @@
+{
+  "name": "proxmox-backup-client Tools",
+  "build": {
+    "dockerfile": "Containerfile",
+    "args": {
+      "FEDORA_VERSION": "latest"
+    }
+  },
+  "remoteUser": "dev",
+  "runArgs": [
+    "--privileged",
+    "--name=${localWorkspaceFolderBasename}-tools"
+  ],
+  "mounts": [
+    "source=pbc-mock-cache,target=/var/lib/mock,type=volume",
+    "source=pbc-cargo-cache,target=/home/dev/.cargo/registry,type=volume"
+  ],
+  "postCreateCommand": "sudo dnf -y builddep proxmox-backup-client.spec || echo 'WARNING: dnf builddep failed; fix the spec and rerun it manually'",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "timonwong.shellcheck",
+        "github.vscode-github-actions",
+        "DavidAnson.vscode-markdownlint",
+        "1dot75cm.RPMSpec",
+        "ms-vscode.makefile-tools",
+        "editorconfig.editorconfig",
+        "Vivswan.litellm-vscode-chat",
+        "GitHub.copilot-chat"
+      ],
+      "settings": {
+        "shellcheck.enable": true,
+        "editor.formatOnSave": true,
+        "chat.useAgentsMdFile": true
+      }
+    }
+  }
+}

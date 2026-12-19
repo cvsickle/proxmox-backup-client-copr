@@ -1,0 +1,29 @@
+ARG FEDORA_VERSION=latest
+FROM registry.fedoraproject.org/fedora:${FEDORA_VERSION}
+
+# Packaging, linting and build tools.
+# gcc/openssl-devel/libacl-devel mirror the draft spec's BuildRequires;
+# postCreateCommand runs `dnf builddep` to pick up the rest from the spec.
+RUN dnf -y install \
+        rpm-build rpmdevtools rpmlint fedora-packager mock copr-cli \
+        dnf5-plugins git make tar gzip sudo \
+        cargo rust clippy rustfmt cargo-rpm-macros \
+        gcc openssl-devel libacl-devel \
+        shellcheck shfmt \
+    && dnf clean all
+
+# mock refuses to run as root, so use a normal user in the mock group.
+ARG USERNAME=dev
+RUN useradd -m -G mock,wheel ${USERNAME} \
+    && mkdir -p /home/${USERNAME}/.cargo \
+    && chown ${USERNAME}:${USERNAME} /home/${USERNAME}/.cargo \
+    && echo "${USERNAME} ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/${USERNAME}
+
+# Containers can't do the nested namespaces mock uses by default,
+# so use plain chroot isolation and skip the bootstrap chroot.
+RUN printf "%s\n" \
+    "config_opts['isolation'] = 'simple'" \
+    "config_opts['use_bootstrap'] = False" \
+    >> /etc/mock/site-defaults.cfg
+
+USER ${USERNAME}

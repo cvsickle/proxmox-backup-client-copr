@@ -21,7 +21,13 @@ This repo holds the RPM packaging for `proxmox-backup-client`. It is built by Fe
 ## Rules
 
 - COPR builds have **no network access**. All Cargo dependencies must be vendored by the SRPM step, and `%build` must use `--offline --locked`.
-- A version bump means updating `upstream_version` and `upstream_commit` in the spec, `VERSION` in `.copr/Makefile`, adding a `%changelog` entry, and pinning the revs in `.copr/cargo-patches.toml` to the last commit before the new upstream tag date. Then run `make -f .copr/Makefile lockfile` and commit the new `.copr/Cargo.lock`.
+- A version bump is automatic. Renovate watches `upstream_version` in the spec (git tags of `proxmox-backup`) and opens a PR. Its post-upgrade step runs `python3 .copr/update-pins.py`, which sets `upstream_commit`, `VERSION`, the changelog entry, the `cargo-patches.toml` revs, and regenerates `.copr/Cargo.lock`. Don't edit those by hand.
+- Pin revs are the newest commit no newer than the upstream tag whose crate versions satisfy every requirement in upstream's manifests. Don't just use "last commit before the tag date": Proxmox often bumps a crate's major version before `proxmox-backup` catches up (v4.2.10 broke that way).
+- `update-pins.py` needs only `python3`, `git`, and `cargo`, because Renovate's slim image installs only `python` and `rust` (`installTools`). Don't add `make` or other tools to it.
+- `.github/workflows/build-pr.yml` builds the SRPM and RPM on PRs when package-relevant files change. `main` is protected, so every change arrives through a PR. Use its `Build Status` job as the required check, because it passes when the build is skipped. A Renovate PR is good only if that check passes.
+- `docs/` and `.github/workflows/sync_codeberg.yaml` are excluded from the build filter. When you add other files that don't affect the package, add them to the filter's exclusion list too.
+- To update manually, change `upstream_version` in the spec and run `python3 .copr/update-pins.py`.
+- Renovate's post-upgrade command must be listed in `RENOVATE_ALLOWED_COMMANDS` in `.github/workflows/renovate.yml`.
 - Upstream ships a Debian-only `.cargo/config.toml`. The Makefile deletes it.
 - `pbs-buildcfg` calls `git rev-parse` unless `REPOID` is set. The spec sets it from `upstream_commit`.
 - Use Fedora packaging conventions: `%{?dist}` in `Release`, SPDX license identifiers, and no hardcoded paths (use `%{_bindir}` and similar macros).

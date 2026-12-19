@@ -1,0 +1,83 @@
+name: build-pr
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch: # allow manually triggering builds
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      build: ${{ steps.filter.outputs.build }}
+    steps:
+      # On pull_request, paths-filter uses the GitHub API, so no checkout is needed.
+      - uses: dorny/paths-filter@v4
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          # a file counts as a match only if it passes ALL rules below
+          predicate-quantifier: every
+          filters: |
+            build:
+              - '**'
+              - '!**.md'
+              - '!.devcontainer/**'
+              - '!.github/workflows/renovate.yml'
+              - '!.github/workflows/sync_codeberg.yaml'
+              - '!docs/**'
+
+  build:
+    name: Verify SRPM + RPM Build (x86_64)
+    needs: changes
+    # always build on manual dispatch; otherwise only when relevant files changed
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:latest
+    steps:
+      - name: Install tools
+        run: dnf -y install git make cargo rpm-build rpmlint tar gzip dnf5-plugins
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Lint spec
+        run: rpmlint proxmox-backup-client.spec
+
+      # Same as COPR's make_srpm step: clone upstream, apply pins, vendor.
+      - name: Build SRPM
+        run: make -f .copr/Makefile srpm
+
+      - name: Install build dependencies
+        run: dnf -y builddep out/*.src.rpm
+
+      # %build uses cargo --offline --locked, so this fails if vendoring is incomplete.
+      - name: Build RPM
+        run: rpmbuild --rebuild --define "_topdir $PWD/rpmbuild" out/*.src.rpm
+
+      - name: Check package
+        run: |
+          rpm -qpl rpmbuild/RPMS/x86_64/proxmox-backup-client-[0-9]*.rpm | grep -x /usr/bin/proxmox-backup-client
+          rpmlint rpmbuild/RPMS/x86_64/proxmox-backup-client-[0-9]*.rpm
+
+  build-status:
+    name: Build Status
+    needs: [changes, build]
+    if: always() # run even when build is skipped or fails
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check build results
+        run: |
+          echo "changes:   ${{ needs.changes.result }}"
+          echo "build:     ${{ needs.build.result }}"
+          if [[ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
+            echo "Build verification failed."
+            exit 1
+          fi
+          echo "Build passed or was not required."

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^proxmox-backup-client\\.spec$/"
+      ],
+      "matchStrings": [
+        "%global upstream_version (?<currentValue>\\S+)"
+      ],
+      "depNameTemplate": "https://git.proxmox.com/git/proxmox-backup.git",
+      "datasourceTemplate": "git-tags",
+      "versioningTemplate": "semver",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchDepNames": [
+        "https://git.proxmox.com/git/proxmox-backup.git"
+      ],
+      "postUpgradeTasks": {
+        "commands": [
+          "python3 .copr/update-pins.py"
+        ],
+        "installTools": {
+          "python": {},
+          "rust": {}
+        },
+        "fileFilters": [
+          "proxmox-backup-client.spec",
+          ".copr/Makefile",
+          ".copr/cargo-patches.toml",
+          ".copr/Cargo.lock"
+        ],
+        "executionMode": "update"
+      }
+    }
+  ]
+}

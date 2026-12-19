@@ -7,4 +7,5 @@ vendor/
 
 # Local tooling
 .cargo/
+__pycache__/
 .vscode/*.local.json

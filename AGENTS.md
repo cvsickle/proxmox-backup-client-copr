@@ -35,6 +35,8 @@ This repo holds the RPM packaging for `proxmox-backup-client`. It is built by Fe
 - Spec tags must not have trailing `#` comments. RPM treats them as part of the value, so `BuildRequires: foo  # note` fails to parse. Put notes on their own `#` lines above the tag.
 - The dev container does not mount `~/.config/copr`. Submitting builds needs credentials supplied by the owner outside the repo.
 - Don't claim a build works unless you ran it. State what you verified and what you didn't.
+- Never run git commit, git push, git add, git stash, git reset, git checkout, git rebase, or git merge. Edit files in the working tree only. I review, commit, and push myself.
+- If a change to the dev container is required, make sure you ask me if it's okay to make that change. Be sure to explain why it's necessary.
 
 ## Build and verify
 
@@ -57,6 +59,8 @@ rpm -qpl /var/lib/mock/*/result/proxmox-backup-client-*.x86_64.rpm   # expect /u
 ```
 
 A change is verified when steps 1–3 pass with no new rpmlint errors and the RPM installs `/usr/bin/proxmox-backup-client`. aarch64 is built natively by COPR, so don't try to build it locally.
+
+At times you will need to review recent build logs from the GitHub actions. You can use `gh` to get this information, but I will need to login for you before that tool will work. If you try to get information and find that it's not authorized, let me know that I need to run `gh auth login` for you to have the information you need.
 
 ## Publishing
 

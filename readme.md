@@ -51,3 +51,5 @@ Rebuild your image after changing the recipe.
 ## Mirrors
 
 - GitHub - [https://github.com/cvsickle/proxmox-backup-client-copr](https://github.com/cvsickle/proxmox-backup-client-copr)
+- Codeberg - [https://codeberg.org/cvsickle/proxmox-backup-client-copr](https://codeberg.org/cvsickle/proxmox-backup-client-copr)
+- Forgejo - [https://git.cvsickle.dev/cvsickle/proxmox-backup-client-copr](https://git.cvsickle.dev/cvsickle/proxmox-backup-client-copr)

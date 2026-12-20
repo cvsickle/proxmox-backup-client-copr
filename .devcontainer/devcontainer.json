@@ -32,7 +32,22 @@
       "settings": {
         "shellcheck.enable": true,
         "editor.formatOnSave": true,
-        "chat.useAgentsMdFile": true
+        "chat.useAgentsMdFile": true,
+        "chat.tools.terminal.autoApprove": {
+          "git status": true,
+          "git diff": true,
+          "git log": true,
+          "git branch --show-current": true,
+          "/^git\\s+(push|commit|add|stash|reset|checkout|switch|rebase|merge|cherry-pick|tag|clean|restore)\\b/": false,
+          "gh auth": false,
+          "gh pr list": true,
+          "gh run view": true,
+          "rpmlint proxmox-backup-client.spec": true,
+          "make -f .copr/Makefile srpm": true,
+          "/^mock -r fedora-.+-x86_64 --rebuild out\\/\\*\\.src\\.rpm$/": true,
+          "/^rpmlint \\/var\\/lib\\/mock\\/\\*\\/result\\/\\*\\.rpm$/": true,
+          "/^rpm -qpl \\/var\\/lib\\/mock\\/\\*\\/result\\/proxmox-backup-client-.*\\.rpm$/": true
+        }
       }
     }
   }

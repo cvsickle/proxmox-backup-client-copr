@@ -6,7 +6,7 @@ FROM registry.fedoraproject.org/fedora:${FEDORA_VERSION}
 # postCreateCommand runs `dnf builddep` to pick up the rest from the spec.
 RUN dnf -y install \
         rpm-build rpmdevtools rpmlint fedora-packager mock copr-cli \
-        dnf5-plugins git make tar gzip sudo \
+        dnf5-plugins git make tar gzip sudo gh \
         cargo rust clippy rustfmt cargo-rpm-macros \
         gcc openssl-devel libacl-devel \
         shellcheck shfmt \

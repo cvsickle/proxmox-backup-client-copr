@@ -12,9 +12,20 @@ LOCK    := $(TOP)/.copr/Cargo.lock
 outdir  ?= $(TOP)/out
 spec    ?= $(TOP)/$(PKG).spec
 
+# COPR's make_srpm chroot is minimal and runs as root; install missing tools.
+# No-op where they already exist (dev container, CI).
+tools:
+	@missing=""; for t in git cargo rpmbuild tar gzip; do \
+		command -v $$t >/dev/null 2>&1 || missing="$$missing $$t"; \
+	done; \
+	if [ -n "$$missing" ]; then \
+		echo "installing:$$missing"; \
+		dnf -y install git cargo rpm-build tar gzip; \
+	fi
+
 # Fresh upstream checkout. Upstream's .cargo/config.toml points cargo at
 # Debian system crates, so it is removed.
-checkout:
+checkout: tools
 	rm -rf $(TOP)/build && mkdir -p $(TOP)/build
 	git clone --depth 1 --branch $(TAG) $(SRC) $(SRCDIR)
 	rm -f $(SRCDIR)/.cargo/config.toml
@@ -39,4 +50,4 @@ srpm: checkout
 		--define "_srcrpmdir $(outdir)" \
 		$(spec)
 
-.PHONY: checkout lockfile srpm
+.PHONY: tools checkout lockfile srpm

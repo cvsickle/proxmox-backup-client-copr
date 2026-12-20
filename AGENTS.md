@@ -60,7 +60,7 @@ A change is verified when steps 1–3 pass with no new rpmlint errors and the RP
 
 ## Publishing
 
-Builds run on COPR from the Git source using the **make_srpm** method. The project must allow network access during SRPM generation and list `srpm_build_deps`: `git make cargo rpm-build tar gzip`. Submitting a build or changing COPR project settings needs the owner's credentials, so don't attempt it unless the user asks.
+Builds run on COPR from the Git source using the **make_srpm** method. The make_srpm chroot is minimal and runs as root, so the Makefile's `tools` target installs `git cargo rpm-build tar gzip` with `dnf` when they are missing. The COPR web UI has no build-deps field for make_srpm. The project setting "Enable internet access during builds" is on. Submitting a build or changing COPR project settings needs the owner's credentials, so don't attempt it unless the user asks.
 
 ## Status
 

@@ -4,7 +4,7 @@
 
 Name:           proxmox-backup-client
 Version:        %{upstream_version}
-Release:        1%{?dist}
+Release:        %autorelease
 Summary:        Command-line client for Proxmox Backup Server
 # Upstream debian/copyright: AGPL-3+. Bundled crates are not yet audited.
 License:        AGPL-3.0-or-later
@@ -43,5 +43,4 @@ install -Dpm0755 target/release/proxmox-backup-client %{buildroot}%{_bindir}/pro
 %{_bindir}/proxmox-backup-client
 
 %changelog
-* Wed Dec 16 2026 cvsickle mail@cvsickle.com - 4.2.15-1
-- Initial package
+%autochangelog

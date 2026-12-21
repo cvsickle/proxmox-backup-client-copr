@@ -2,13 +2,12 @@
 """Sync every version-dependent pin to the upstream version in the spec.
 
 Reads `upstream_version` from proxmox-backup-client.spec, then:
-- sets `upstream_commit` in the spec and `VERSION` in .copr/Makefile
+- sets `upstream_commit` in the spec (the Makefile reads the version from the spec)
 - regenerates .copr/cargo-patches.toml: each Proxmox crate that upstream
   needs is pinned to the newest commit of its repo that is (a) no newer than
   the upstream tag and (b) has crate versions matching every version
   requirement upstream declares. (b) matters: Proxmox often bumps a crate's
   major version shortly before proxmox-backup catches up.
-- adds a %changelog entry if this version is not already listed
 - regenerates .copr/Cargo.lock
 
 Run by Renovate (postUpgradeTasks) or by hand. Safe to re-run.
@@ -16,7 +15,6 @@ Needs only python3 (3.11+), git and cargo, so it works in Renovate's
 slim image with installTools {python, rust}.
 """
 
-import datetime
 import glob
 import os
 import re
@@ -26,7 +24,6 @@ import tomllib
 
 TOP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPEC = os.path.join(TOP, "proxmox-backup-client.spec")
-MAKEFILE = os.path.join(TOP, ".copr", "Makefile")
 PATCHES = os.path.join(TOP, ".copr", "cargo-patches.toml")
 LOCK = os.path.join(TOP, ".copr", "Cargo.lock")
 
@@ -165,17 +162,6 @@ def write(path, text):
         f.write(text)
 
 
-def add_changelog(spec, version, maintainer_source):
-    if re.search(rf"^\* .* - {re.escape(version)}-\d+", spec, re.M):
-        return spec
-    maintainer = re.search(
-        r"^\* \w+ \w+ \d+ \d+ (.+?) - \S+$", maintainer_source, re.M
-    ).group(1)
-    today = datetime.date.today().strftime("%a %b %d %Y")
-    entry = f"* {today} {maintainer} - {version}-1\n- Update to upstream {version}\n"
-    return spec.replace("%changelog\n", "%changelog\n" + entry, 1)
-
-
 def main():
     spec = read(SPEC)
     version = re.search(r"^%global upstream_version (\S+)$", spec, re.M).group(1)
@@ -216,17 +202,7 @@ def main():
         write(LOCK, read(os.path.join(upstream, "Cargo.lock")))
 
     spec = re.sub(r"(?m)^(%global upstream_commit ).*$", rf"\g<1>{commit}", spec)
-    spec = add_changelog(spec, version, spec)
     write(SPEC, spec)
-
-    makefile = read(MAKEFILE)
-    makefile = re.sub(
-        r"(?m)^VERSION(\s+):=\s*\S+",
-        lambda m: f"VERSION{m.group(1)}:= {version}",
-        makefile,
-        count=1,
-    )
-    write(MAKEFILE, makefile)
 
     print(f"Updated pins for {tag} ({commit[:12]}).")
 

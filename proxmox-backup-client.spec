@@ -6,7 +6,7 @@ Name:           proxmox-backup-client
 Version:        %{upstream_version}
 Release:        %autorelease
 Summary:        Command-line client for Proxmox Backup Server
-# Upstream debian/copyright: AGPL-3+. Bundled crates are not yet audited.
+# Upstream debian/copyright: AGPL-3+.
 License:        AGPL-3.0-or-later
 URL:            https://git.proxmox.com/?p=proxmox-backup.git
 Source0:        %{name}-%{version}-vendored.tar.gz

@@ -53,3 +53,10 @@ Rebuild your image after changing the recipe.
 - GitHub - [https://github.com/cvsickle/proxmox-backup-client-copr](https://github.com/cvsickle/proxmox-backup-client-copr)
 - Codeberg - [https://codeberg.org/cvsickle/proxmox-backup-client-copr](https://codeberg.org/cvsickle/proxmox-backup-client-copr)
 - Forgejo - [https://git.cvsickle.dev/cvsickle/proxmox-backup-client-copr](https://git.cvsickle.dev/cvsickle/proxmox-backup-client-copr)
+
+## License
+
+This repository contains two kinds of files under different licenses:
+
+- **Packaging** (`proxmox-backup-client.spec`, `.copr/`, `.devcontainer/`, `.vscode/`, `.github/`, and other files in this repo that are not upstream source): MIT License. See [`LICENSE`](LICENSE).
+- **Packaged software** (`proxmox-backup-client`, built from upstream `proxmox-backup` at the tag in `upstream_version`): GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`). Upstream's license terms apply to the built RPMs and to the source they contain. See [git.proxmox.com](https://git.proxmox.com/?p=proxmox-backup.git;a=blob;f=debian/copyright) and `debian/copyright` in the upstream tree. Bundled crates may carry their own licenses.
